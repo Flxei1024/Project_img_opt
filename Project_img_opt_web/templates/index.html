@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一键P图 - AI智能美化</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 顶部导航 -->
+        <header class="header">
+            <h1 class="logo">✨ 一键P图</h1>
+            <span class="subtitle">AI智能图像美化</span>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 左侧：上传和预览区 -->
+            <section class="panel panel-preview">
+                <!-- 上传区域 -->
+                <div id="uploadZone" class="upload-zone">
+                    <div class="upload-content">
+                        <div class="upload-icon">📷</div>
+                        <h3>拖拽图片到此处 或 点击上传</h3>
+                        <p class="upload-hint">支持 JPG / PNG / WebP / BMP，最大 32MB</p>
+                        <button class="btn btn-primary" id="uploadBtn">选择图片</button>
+                        <input type="file" id="fileInput" accept="image/*" hidden>
+                    </div>
+                </div>
+
+                <!-- 预览对比区 (初始隐藏) -->
+                <div id="previewArea" class="preview-area" style="display:none;">
+                    <div class="preview-header">
+                        <span class="processing-time" id="processingTime"></span>
+                        <span class="detected-type" id="detectedType"></span>
+                    </div>
+                    <div class="compare-container">
+                        <div class="compare-item">
+                            <span class="compare-label original-label">原图</span>
+                            <div class="image-wrapper">
+                                <img id="originalImg" src="" alt="原始图像">
+                            </div>
+                        </div>
+                        <div class="compare-arrow">➡️</div>
+                        <div class="compare-item">
+                            <span class="compare-label result-label">美化后</span>
+                            <div class="image-wrapper" id="resultWrapper">
+                                <img id="resultImg" src="" alt="美化结果">
+                                <div class="result-placeholder" id="resultPlaceholder">
+                                    <div class="placeholder-content">
+                                        <div class="spinner"></div>
+                                        <span>等待处理...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 滑块对比模式 -->
+                    <div class="compare-slider-container" id="sliderCompare" style="display:none;">
+                        <div class="slider-compare">
+                            <img id="sliderOriginal" src="" alt="原图">
+                            <div class="slider-overlay">
+                                <img id="sliderResult" src="" alt="结果">
+                            </div>
+                            <input type="range" min="0" max="100" value="50" class="slider-handle" id="compareSlider">
+                        </div>
+                    </div>
+
+                    <div class="preview-actions">
+                        <button class="btn btn-secondary" id="toggleCompareMode">
+                            🔄 切换对比模式
+                        </button>
+                        <button class="btn btn-secondary" id="reuploadBtn">
+                            📤 重新上传
+                        </button>
+                        <button class="btn btn-primary" id="downloadBtn">
+                            💾 下载结果
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右侧：控制面板 -->
+            <aside class="panel panel-controls">
+                <!-- 图像类型选择 -->
+                <div class="control-section">
+                    <h3 class="section-title">📂 图像类型</h3>
+                    <div class="type-selector" id="typeSelector">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 美化步骤配置 -->
+                <div class="control-section">
+                    <h3 class="section-title">🎛️ 美化步骤</h3>
+                    <p class="section-desc">拖拽滑块调整各步骤强度（0=关闭）</p>
+                    <div class="steps-list" id="stepsList">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 滤镜选择 -->
+                <div class="control-section">
+                    <h3 class="section-title">🎭 滤镜风格</h3>
+                    <p class="section-desc">选择一款滤镜叠加到美化效果上</p>
+                    <div class="filter-grid" id="filterGrid">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 实时预览开关 -->
+                <div class="control-section">
+                    <div class="auto-preview-toggle">
+                        <div class="auto-preview-info">
+                            <span class="auto-preview-label">🔄 实时预览</span>
+                            <span class="auto-preview-desc">调整参数时自动更新效果</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="autoPreviewToggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 操作按钮 -->
+                <div class="control-actions">
+                    <button class="btn btn-primary btn-block" id="processBtn" disabled>
+                        🚀 一键美化
+                    </button>
+                    <button class="btn btn-text btn-block" id="resetBtn">
+                        🔄 恢复默认设置
+                    </button>
+                </div>
+
+                <!-- 处理状态 -->
+                <div id="processingStatus" class="processing-status" style="display:none;">
+                    <div class="spinner"></div>
+                    <span>正在处理中...</span>
+                </div>
+            </aside>
+        </main>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>💡 提示：选择图像类型获取最佳美化效果 | 支持手动调整每个美化步骤的强度</p>
+        </footer>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
